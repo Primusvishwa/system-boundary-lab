@@ -4,6 +4,6 @@ Interactive LCA teaching tools showing how the system boundary you draw can flip
 
 - `index.html` – landing page
 - `tshirt-wear-cycle.html` – Wear Cycle Lab (cotton vs. polyester T-shirt)
-- `bottle-uncertainty.html` – System Boundary Lab with Monte Carlo uncertainty (plastic vs. glass bottle)
+- `bottle-boundary.html` – Plastic vs. glass bottle boundary lab
 
 Static site, no build step. Values are illustrative indices, not measured data.

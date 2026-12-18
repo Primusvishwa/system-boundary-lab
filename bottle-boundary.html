@@ -415,91 +415,6 @@
   .insight b { color: var(--cyan); }
   .insight .p2 { color: var(--muted); margin-top: 8px; }
 
-  /* ---------- Uncertainty whiskers on bars ---------- */
-  .bar-whisker {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    width: 2px;
-    background: rgba(255,255,255,0.65);
-    pointer-events: none;
-  }
-  .bar-whisker::before, .bar-whisker::after {
-    content: '';
-    position: absolute;
-    left: -3px;
-    width: 8px;
-    height: 2px;
-    background: rgba(255,255,255,0.65);
-  }
-  .bar-whisker::before { top: 0; }
-  .bar-whisker::after { bottom: 0; }
-
-  /* ---------- Uncertainty section ---------- */
-  .uncertainty-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  .uncertainty-controls .u-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    color: var(--muted-2);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-right: 4px;
-  }
-
-  .trials-note {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--muted-2);
-    margin-left: auto;
-  }
-
-  .prob-callout {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    background: var(--bg-2);
-    border-left: 3px solid var(--cyan);
-    border-radius: 0 4px 4px 0;
-    padding: 16px 20px;
-    margin-bottom: 22px;
-  }
-
-  .prob-callout .prob-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 34px;
-    color: var(--cyan);
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .prob-callout .prob-text {
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--ink);
-  }
-
-  .prob-callout .prob-text b { color: var(--cyan); }
-
-  svg.histogram { width: 100%; height: auto; display: block; }
-  .hist-axis-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: var(--muted-2); }
-  .hist-mean-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; }
-  .hist-legend-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted); }
-
-  .stats-note {
-    font-size: 12px;
-    color: var(--muted-2);
-    line-height: 1.6;
-    margin-top: 14px;
-  }
-
   /* ---------- Breakdown table ---------- */
   .breakdown {
     background: var(--panel);
@@ -561,7 +476,7 @@
 </style>
 </head>
 <body>
-<nav class="site-nav"><div class="nav-in"><a class="brand" href="index.html">System Boundary Lab</a><a class="nl" href="index.html">Home</a><a class="nl" href="tshirt-wear-cycle.html">T-shirt · Wear cycle</a><a class="nl current" href="bottle-uncertainty.html" aria-current="page">Bottle · Uncertainty</a></div></nav>
+<nav class="site-nav"><div class="nav-in"><a class="brand" href="index.html">System Boundary Lab</a><a class="nl" href="index.html">Home</a><a class="nl" href="tshirt-wear-cycle.html">T-shirt · Wear cycle</a><a class="nl current" href="bottle-boundary.html" aria-current="page">Bottle · Boundary</a></div></nav>
 <div class="wrap">
 
   <header>
@@ -606,35 +521,8 @@
     <div class="insight" id="insight"></div>
   </div>
 
-  <div class="results" id="uncertaintySection">
-    <div class="section-label">03 — Quantify the uncertainty</div>
-    <div class="section-title" style="margin-bottom:4px;">How sure are we of that winner?</div>
-    <p class="helper-text" style="margin-bottom:18px;">Every stage value above is a single-point estimate. In reality it varies — with transport distance, energy grid mix, plant efficiency, disposal route. Move the uncertainty level below and this tool runs a Monte Carlo simulation: it redraws every stage's impact at random from a plausible range, thousands of times, and reports how often each material actually comes out ahead.</p>
-
-    <div class="uncertainty-controls" id="uncertaintyLevels">
-      <span class="u-label">Uncertainty level</span>
-      <span class="trials-note" id="trialsNote">3,000 Monte Carlo trials per run</span>
-    </div>
-    <div class="helper-text" style="margin-top:-10px; margin-bottom:18px;">Low, Medium, and High scale every stage's plausible range by ×0.5, ×1, and ×1.75 — think "well-characterised local data" vs. "generic literature figures with real regional variation."</div>
-
-    <div class="prob-callout">
-      <div class="prob-num" id="probNum">—</div>
-      <div class="prob-text" id="probText">Running simulation…</div>
-    </div>
-
-    <svg class="histogram" viewBox="0 0 900 260" id="histSvg"></svg>
-
-    <table style="margin-top:20px;">
-      <thead>
-        <tr><th></th><th class="mono-num">P10</th><th class="mono-num">Mean</th><th class="mono-num">P90</th></tr>
-      </thead>
-      <tbody id="statsBody"></tbody>
-    </table>
-    <div class="stats-note">P10 / P90 mark the range that the middle 80% of simulated outcomes fall within at the current boundary and uncertainty level — a wide range means the point-estimate winner shown above is less certain than it looks.</div>
-  </div>
-
   <div class="breakdown">
-    <div class="section-label">04 — Stage-by-stage breakdown</div>
+    <div class="section-label">03 — Stage-by-stage breakdown</div>
     <div class="section-title">Where each impact is coming from</div>
     <table>
       <thead>
@@ -688,28 +576,12 @@
     { name: 'Cradle-to-Cradle · refill loop', stages: ['extraction','manufacturing','transport','use','endOfLife'], reuse: 10, recycled: true }
   ];
 
-  // Illustrative ± relative uncertainty per stage (fraction of the point estimate).
-  // Transport and end-of-life carry the widest ranges since they depend most on
-  // assumptions (distance, mode, collection/disposal route) that vary by context.
-  const UNCERTAINTY = {
-    extraction: 0.20, manufacturing: 0.15, transport: 0.35, use: 0.10, endOfLife: 0.40
-  };
-
-  const UNCERTAINTY_LEVELS = [
-    { key: 'low',    name: 'Low',    mult: 0.5 },
-    { key: 'medium', name: 'Medium', mult: 1.0 },
-    { key: 'high',   name: 'High',   mult: 1.75 }
-  ];
-
-  const N_TRIALS = 3000;
-
   const state = {
     selected: new Set(STAGES.map(s => s.key)),
     reuse: 1,
     recycled: false,
     metric: 'co2',
-    activePreset: 1,
-    uncertainty: 'medium'
+    activePreset: 1
   };
 
   // ---------- Preset buttons ----------
@@ -749,21 +621,6 @@
       renderAll();
     });
     metricTabsEl.appendChild(tab);
-  });
-
-  // ---------- Uncertainty level buttons ----------
-  const uncertaintyLevelsEl = document.getElementById('uncertaintyLevels');
-  UNCERTAINTY_LEVELS.forEach(lv => {
-    const btn = document.createElement('button');
-    btn.className = 'preset-btn' + (lv.key === state.uncertainty ? ' active' : '');
-    btn.textContent = lv.name;
-    btn.addEventListener('click', () => {
-      state.uncertainty = lv.key;
-      [...uncertaintyLevelsEl.querySelectorAll('.preset-btn')].forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderAll();
-    });
-    uncertaintyLevelsEl.appendChild(btn);
   });
 
   // ---------- Diagram ----------
@@ -886,153 +743,13 @@
     return n.toFixed(3);
   }
 
-  // ---------- Monte Carlo uncertainty simulation ----------
-  function sampleTriangular(mode, range) {
-    // range is the fractional half-width (e.g. 0.2 = ±20%)
-    const min = mode * (1 - range);
-    const max = mode * (1 + range);
-    if (max <= min) return mode;
-    const u = Math.random();
-    const c = (mode - min) / (max - min);
-    if (u < c) return min + Math.sqrt(u * (max - min) * (mode - min));
-    return max - Math.sqrt((1 - u) * (max - min) * (max - mode));
-  }
-
-  function sampleTotal(material, levelMult) {
-    let total = 0;
-    STAGES.forEach(s => {
-      const base = IMPACT[material][state.metric][s.key];
-      const range = UNCERTAINTY[s.key] * levelMult;
-      let val = sampleTriangular(base, range);
-      if (s.key === 'endOfLife' && state.recycled) val *= 0.4;
-      if (material === 'glass' && ['extraction','manufacturing','transport','endOfLife'].includes(s.key)) {
-        val = val / state.reuse;
-      }
-      if (state.selected.has(s.key)) total += val;
-    });
-    return total;
-  }
-
-  function runMonteCarlo() {
-    const levelMult = UNCERTAINTY_LEVELS.find(l => l.key === state.uncertainty).mult;
-    const plasticArr = new Array(N_TRIALS);
-    const glassArr = new Array(N_TRIALS);
-    let glassWins = 0;
-    for (let i = 0; i < N_TRIALS; i++) {
-      const pt = sampleTotal('plastic', levelMult);
-      const gt = sampleTotal('glass', levelMult);
-      plasticArr[i] = pt;
-      glassArr[i] = gt;
-      if (gt < pt) glassWins++;
-    }
-    return { plasticArr, glassArr, glassWinPct: glassWins / N_TRIALS * 100 };
-  }
-
-  function percentile(sortedArr, p) {
-    const idx = (sortedArr.length - 1) * p;
-    const lo = Math.floor(idx), hi = Math.ceil(idx);
-    if (lo === hi) return sortedArr[lo];
-    return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
-  }
-
-  function computeStats(arr) {
-    const sorted = [...arr].sort((a, b) => a - b);
-    const mean = arr.reduce((s, v) => s + v, 0) / arr.length;
-    return {
-      mean,
-      p10: percentile(sorted, 0.10),
-      p50: percentile(sorted, 0.50),
-      p90: percentile(sorted, 0.90)
-    };
-  }
-
-  function renderHistogram(plasticArr, glassArr, plasticStats, glassStats, metric) {
-    const svg = document.getElementById('histSvg');
-    const W = 900, H = 260;
-    const marginL = 50, marginR = 30, top = 20, bottom = 34;
-    const plotW = W - marginL - marginR;
-    const midY = top + (H - top - bottom) / 2;
-    const halfH = (H - top - bottom) / 2 - 6;
-
-    const allVals = plasticArr.concat(glassArr);
-    const dataMin = Math.min(...allVals);
-    const dataMax = Math.max(...allVals);
-    const span = Math.max(dataMax - dataMin, 0.0001);
-    const nBins = 28;
-    const binW = span / nBins;
-
-    function binCounts(arr) {
-      const bins = new Array(nBins).fill(0);
-      arr.forEach(v => {
-        let idx = Math.floor((v - dataMin) / binW);
-        if (idx < 0) idx = 0;
-        if (idx >= nBins) idx = nBins - 1;
-        bins[idx]++;
-      });
-      return bins;
-    }
-
-    const plasticBins = binCounts(plasticArr);
-    const glassBins = binCounts(glassArr);
-    const maxCount = Math.max(...plasticBins, ...glassBins, 1);
-
-    const xForVal = v => marginL + ((v - dataMin) / span) * plotW;
-    const barW = plotW / nBins;
-
-    let plasticBars = '', glassBars = '';
-    for (let i = 0; i < nBins; i++) {
-      const x = marginL + i * barW;
-      const ph = (plasticBins[i] / maxCount) * halfH;
-      const gh = (glassBins[i] / maxCount) * halfH;
-      plasticBars += `<rect x="${x + 0.6}" y="${midY - ph}" width="${barW - 1.2}" height="${ph}" fill="var(--plastic)" opacity="0.75" />`;
-      glassBars += `<rect x="${x + 0.6}" y="${midY}" width="${barW - 1.2}" height="${gh}" fill="var(--glass)" opacity="0.75" />`;
-    }
-
-    const plasticMeanX = xForVal(plasticStats.mean);
-    const glassMeanX = xForVal(glassStats.mean);
-
-    const ticks = [dataMin, dataMin + span * 0.5, dataMax];
-    let axisTicks = '';
-    ticks.forEach(t => {
-      const x = xForVal(t);
-      axisTicks += `<line x1="${x}" y1="${midY - halfH - 4}" x2="${x}" y2="${midY + halfH + 4}" stroke="var(--line-soft)" stroke-width="1" />
-                    <text class="hist-axis-text" x="${x}" y="${H - 12}" text-anchor="middle">${fmt(t)}</text>`;
-    });
-
-    svg.innerHTML = `
-      <line x1="${marginL}" y1="${midY}" x2="${W - marginR}" y2="${midY}" stroke="var(--line)" stroke-width="1.4" />
-      ${axisTicks}
-      ${plasticBars}
-      ${glassBars}
-      <line x1="${plasticMeanX}" y1="${midY - halfH - 10}" x2="${plasticMeanX}" y2="${midY}" stroke="var(--plastic)" stroke-width="1.6" stroke-dasharray="3 3" />
-      <line x1="${glassMeanX}" y1="${midY}" x2="${glassMeanX}" y2="${midY + halfH + 10}" stroke="var(--glass)" stroke-width="1.6" stroke-dasharray="3 3" />
-      <text class="hist-mean-text" x="${plasticMeanX}" y="${midY - halfH - 14}" text-anchor="middle" fill="var(--plastic)">mean</text>
-      <text class="hist-mean-text" x="${glassMeanX}" y="${midY + halfH + 26}" text-anchor="middle" fill="var(--glass)">mean</text>
-      <text class="hist-legend-text" x="${marginL}" y="${top + 4}" fill="var(--plastic)">▲ PLASTIC — trial outcomes</text>
-      <text class="hist-legend-text" x="${marginL}" y="${H - bottom + 20}" fill="var(--glass)">▼ GLASS — trial outcomes</text>
-      <text class="hist-axis-text" x="${W - marginR}" y="${H - 12}" text-anchor="end">${metric.unit}</text>
-    `;
-  }
-
   function renderAll() {
     const plastic = computeTotal('plastic');
     const glass = computeTotal('glass');
+    const max = Math.max(plastic.total, glass.total, 0.0001);
     const metric = METRICS.find(m => m.key === state.metric);
 
-    // Run the Monte Carlo simulation for the current boundary/settings first,
-    // so the deterministic bars can show P10–P90 whiskers alongside the point estimate.
-    const mc = runMonteCarlo();
-    const plasticStats = computeStats(mc.plasticArr);
-    const glassStats = computeStats(mc.glassArr);
-
-    const max = Math.max(plastic.total, glass.total, plasticStats.p90, glassStats.p90, 0.0001);
     const plasticWins = plastic.total < glass.total;
-
-    function whiskerHTML(stats) {
-      const leftPct = (stats.p10 / max * 100).toFixed(1);
-      const widthPct = ((stats.p90 - stats.p10) / max * 100).toFixed(1);
-      return `<div class="bar-whisker" style="left:${leftPct}%; width:${widthPct}%;" title="P10–P90: ${fmt(stats.p10)} to ${fmt(stats.p90)}"></div>`;
-    }
 
     const barsEl = document.getElementById('bars');
     barsEl.innerHTML = `
@@ -1040,7 +757,6 @@
         <div class="bar-label" style="color:var(--plastic)">PLASTIC</div>
         <div class="bar-track">
           <div class="bar-fill plastic" style="width:${(plastic.total/max*100).toFixed(1)}%">${fmt(plastic.total)}</div>
-          ${whiskerHTML(plasticStats)}
         </div>
         <div class="winner-tag ${plasticWins ? 'win' : 'lose'}">${plasticWins ? '← lighter' : ''}</div>
       </div>
@@ -1048,48 +764,12 @@
         <div class="bar-label" style="color:var(--glass)">GLASS</div>
         <div class="bar-track">
           <div class="bar-fill glass" style="width:${(glass.total/max*100).toFixed(1)}%">${fmt(glass.total)}</div>
-          ${whiskerHTML(glassStats)}
         </div>
         <div class="winner-tag ${!plasticWins ? 'win' : 'lose'}">${!plasticWins ? '← lighter' : ''}</div>
       </div>
     `;
 
-    document.getElementById('insight').innerHTML = buildInsight(plastic, glass, plasticWins, metric)
-      + `<div class="p2">White whiskers on the bars above show the P10–P90 range from the uncertainty simulation below — the wider they are relative to the gap between bars, the less this point-estimate margin should be trusted on its own.</div>`;
-
-    // ---------- Uncertainty panel ----------
-    const glassWinPct = mc.glassWinPct;
-    const plasticWinPct = 100 - glassWinPct;
-    const probEl = document.getElementById('probNum');
-    const probTextEl = document.getElementById('probText');
-    const confidentWinner = glassWinPct >= 50 ? 'Glass' : 'Plastic';
-    const confidentPct = glassWinPct >= 50 ? glassWinPct : plasticWinPct;
-    const closeCall = confidentPct < 65;
-
-    probEl.textContent = confidentPct.toFixed(0) + '%';
-    probEl.style.color = closeCall ? 'var(--warn)' : 'var(--cyan)';
-    probTextEl.innerHTML = `of ${N_TRIALS.toLocaleString()} simulated trials at this boundary, uncertainty level, and ${metric.name.toLowerCase()} lens come out in favour of <b>${confidentWinner}</b>.` +
-      (closeCall
-        ? ` That is close enough to a coin flip that this boundary does not reliably favour either material once realistic variation is included.`
-        : ` That is a reasonably robust result at this uncertainty level — it would take a larger shift in assumptions to overturn it.`);
-
-    renderHistogram(mc.plasticArr, mc.glassArr, plasticStats, glassStats, metric);
-
-    const statsBody = document.getElementById('statsBody');
-    statsBody.innerHTML = `
-      <tr>
-        <td class="stage-col" style="color:var(--plastic)">Plastic</td>
-        <td class="mono-num">${fmt(plasticStats.p10)}</td>
-        <td class="mono-num" style="font-weight:700;">${fmt(plasticStats.mean)}</td>
-        <td class="mono-num">${fmt(plasticStats.p90)}</td>
-      </tr>
-      <tr>
-        <td class="stage-col" style="color:var(--glass)">Glass</td>
-        <td class="mono-num">${fmt(glassStats.p10)}</td>
-        <td class="mono-num" style="font-weight:700;">${fmt(glassStats.mean)}</td>
-        <td class="mono-num">${fmt(glassStats.p90)}</td>
-      </tr>
-    `;
+    document.getElementById('insight').innerHTML = buildInsight(plastic, glass, plasticWins, metric);
 
     // Table
     const tbody = document.getElementById('tableBody');

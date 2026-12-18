@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Boundary Lab — Interactive LCA teaching tools</title>
+<meta name="description" content="Two interactive labs that show how the system boundary you draw in a life cycle assessment can flip the headline result.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0b1f2d; --bg-2: #0e2536; --panel: #123049; --panel-2: #163a58;
+    --grid: rgba(150, 200, 220, 0.055); --line: #2f5872; --line-soft: #1e415a;
+    --ink: #e7f2f7; --muted: #85a8bc; --muted-2: #5c8098;
+    --cyan: #6fd3e0; --cyan-dim: #3a6f7d;
+    --cotton: #d9b871; --polyester: #7f9fd4; --plastic: #eab161; --glass: #6fc2ac;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  body {
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px; min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .site-nav { position: sticky; top: 0; z-index: 50; background: rgba(11,31,45,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-soft); }
+  .site-nav .nav-in { max-width: 1080px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 52px; }
+  .site-nav .brand { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); text-decoration: none; margin-right: auto; padding: 14px 0; display: flex; align-items: center; gap: 10px; }
+  .site-nav .brand::before { content: ''; width: 18px; height: 1px; background: var(--cyan); display: inline-block; }
+  .site-nav a.nl { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 8px 12px; border: 1px solid transparent; border-radius: 3px; transition: all 0.15s ease; }
+  .site-nav a.nl:hover { color: var(--ink); border-color: var(--cyan-dim); }
+  .site-nav a.nl.current { color: var(--cyan); border-color: var(--cyan); background: var(--panel-2); }
+
+  header { border-bottom: 1px dashed var(--line); padding-bottom: 28px; margin-bottom: 32px; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--cyan); display: inline-block; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; line-height: 1.08; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h1 span { color: var(--cyan); }
+  header p.sub { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 680px; margin: 0; }
+
+  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 14px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 36px; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+  .card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 6px; padding: 24px; text-decoration: none; color: inherit; transition: all 0.15s ease; }
+  .card:hover { border-color: var(--cyan); background: var(--panel-2); transform: translateY(-2px); }
+  .card .tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 10px; }
+  .card h2 { font-family: 'Space Grotesk', sans-serif; font-size: 23px; font-weight: 600; margin: 0 0 10px; }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+  .card .vs { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; }
+  .card .feat { list-style: none; padding: 0; margin: 0 0 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.9; }
+  .card .feat li::before { content: '▸ '; color: var(--cyan-dim); }
+  .card .go { margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--cyan); }
+
+  .how { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 6px; padding: 24px; margin-bottom: 28px; }
+  .how h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; margin: 0 0 10px; }
+  .how p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0 0 10px; }
+  .how p:last-child { margin-bottom: 0; }
+  .how b { color: var(--ink); }
+
+  footer { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted-2); line-height: 1.7; border-top: 1px dashed var(--line); padding-top: 18px; }
+  footer b { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav class="site-nav"><div class="nav-in">
+  <a class="brand" href="index.html">System Boundary Lab</a>
+  <a class="nl current" href="index.html" aria-current="page">Home</a>
+  <a class="nl" href="tshirt-wear-cycle.html">T-shirt · Wear cycle</a>
+  <a class="nl" href="bottle-uncertainty.html">Bottle · Uncertainty</a>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">System Boundary Lab</div>
+    <h1>Where you draw the line<br><span>decides who wins.</span></h1>
+    <p class="sub">Two interactive labs for teaching boundary sensitivity in life cycle assessment. Toggle lifecycle stages in and out of the system boundary, change how the product is used, and watch the headline comparison flip.</p>
+  </header>
+
+  <div class="section-label">Choose a lab</div>
+  <div class="cards">
+    <a class="card" href="tshirt-wear-cycle.html">
+      <div class="tag">Lab 01 · Use-phase and lifetime</div>
+      <h2>Wear Cycle Lab</h2>
+      <div class="vs"><span style="color:var(--cotton)">COTTON</span> <span style="color:var(--muted-2)">vs.</span> <span style="color:var(--polyester)">POLYESTER</span> T-shirt</div>
+      <p>How many times a garment is worn, and how it is dried, can reverse which fibre looks better. Functional unit: one wear.</p>
+      <ul class="feat">
+        <li>Garment lifetime slider (1–200 wears)</li>
+        <li>Line-dried vs. tumble-dried</li>
+        <li>End-of-life recycling credit</li>
+        <li>Carbon, water and energy lenses</li>
+      </ul>
+      <div class="go">Open the lab →</div>
+    </a>
+    <a class="card" href="bottle-uncertainty.html">
+      <div class="tag">Lab 02 · Reuse and uncertainty</div>
+      <h2>System Boundary Lab</h2>
+      <div class="vs"><span style="color:var(--plastic)">PLASTIC</span> <span style="color:var(--muted-2)">vs.</span> <span style="color:var(--glass)">GLASS</span> bottle</div>
+      <p>Glass front-loads its footprint, so refill cycles and boundary choices matter. Adds a Monte Carlo run to show how sure the winner really is. Functional unit: one 1-litre delivery.</p>
+      <ul class="feat">
+        <li>Glass refill cycles slider (1–20×)</li>
+        <li>Cradle-to-gate, grave and cradle-to-cradle presets</li>
+        <li>Monte Carlo uncertainty, 3,000 trials</li>
+        <li>P10 / mean / P90 and win probability</li>
+      </ul>
+      <div class="go">Open the lab →</div>
+    </a>
+  </div>
+
+  <div class="how">
+    <h3>How to use these</h3>
+    <p><b>1. Draw the boundary.</b> Click any lifecycle stage to include or exclude it, or start from a preset such as cradle-to-gate or cradle-to-grave.</p>
+    <p><b>2. Change the assumptions.</b> Adjust the lifetime or refill count, drying method and recycling, then switch between carbon, water and energy.</p>
+    <p><b>3. Read the result critically.</b> Notice when the winner changes. That sensitivity is the lesson.</p>
+  </div>
+
+  <footer>
+    <b>Note:</b> all values in both labs are illustrative order-of-magnitude indices, not measured primary data. They exist to teach how boundary choices can reverse a headline LCA conclusion. A defensible comparison for a real decision needs a full ISO 14040/44 study with primary inventory data, allocation rules and a formal boundary definition.
+  </footer>
+</div>
+</body>
+</html>
